@@ -1,7 +1,7 @@
-package com.example.quiz.dao;
+package ru.diasoft.quiz.dao;
 
-import com.example.quiz.model.AnswerOption;
-import com.example.quiz.model.Question;
+import ru.diasoft.quiz.model.AnswerOption;
+import ru.diasoft.quiz.model.Question;
 import org.springframework.core.io.Resource;
 
 import java.io.BufferedReader;
@@ -13,9 +13,9 @@ import java.util.List;
 
 public class CsvQuestionDao implements QuestionDao {
 
-    private Resource csvResource;
+    private final Resource csvResource;
 
-    public void setCsvResource(Resource csvResource) {
+    public CsvQuestionDao(Resource csvResource) {
         this.csvResource = csvResource;
     }
 

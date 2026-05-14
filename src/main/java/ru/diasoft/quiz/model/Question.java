@@ -1,11 +1,10 @@
-package com.example.quiz.model;
+package ru.diasoft.quiz.model;
 
 import java.util.List;
 
 public class Question {
-    private String text; // текст вопроса
-    private List<AnswerOption> options; // варианты ответов (для выбора)
-    // можно добавить поле AnswerType, но для простоты – null для свободного ответа
+    private final String text; 
+    private final List<AnswerOption> options; 
 
     public Question(String text, List<AnswerOption> options) {
         this.text = text;

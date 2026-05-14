@@ -1,8 +1,8 @@
-package com.example.quiz.model;
+package ru.diasoft.quiz.model;
 
 public class AnswerOption {
-    private String letter; // A, B, C...
-    private String text;
+    private final String letter;
+    private final String text;
 
     public AnswerOption(String letter, String text) {
         this.letter = letter;

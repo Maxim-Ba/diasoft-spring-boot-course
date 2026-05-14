@@ -1,6 +1,6 @@
-package com.example.quiz;
+package ru.diasoft.quiz;
 
-import com.example.quiz.service.QuizService;
+import ru.diasoft.quiz.service.QuizService;
 import org.springframework.context.support.ClassPathXmlApplicationContext;
 
 public class Main {

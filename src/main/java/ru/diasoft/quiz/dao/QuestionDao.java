@@ -1,6 +1,6 @@
-package com.example.quiz.dao;
+package ru.diasoft.quiz.dao;
 
-import com.example.quiz.model.Question;
+import ru.diasoft.quiz.model.Question;
 
 import java.util.List;
 

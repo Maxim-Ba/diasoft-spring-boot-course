@@ -7,11 +7,11 @@
         <constructor-arg value="questions.csv" />
     </bean>
 
-    <bean id="questionDao" class="com.example.quiz.dao.CsvQuestionDao">
-        <property name="csvResource" ref="questionCsvResource" />
+    <bean id="questionDao" class="ru.diasoft.quiz.dao.CsvQuestionDao">
+        <constructor-arg ref="questionCsvResource" />
     </bean>
 
-    <bean id="quizService" class="com.example.quiz.service.QuizService">
-        <property name="questionDao" ref="questionDao" />
+    <bean id="quizService" class="ru.diasoft.quiz.service.QuizService">
+        <constructor-arg ref="questionDao" />
     </bean>
 </beans>

@@ -1,17 +1,17 @@
-package com.example.quiz.service;
+package ru.diasoft.quiz.service;
 
-import com.example.quiz.dao.QuestionDao;
-import com.example.quiz.model.AnswerOption;
-import com.example.quiz.model.Question;
+import ru.diasoft.quiz.dao.QuestionDao;
+import ru.diasoft.quiz.model.AnswerOption;
+import ru.diasoft.quiz.model.Question;
 
 import java.io.PrintStream;
 import java.util.List;
 
 public class QuizService {
 
-    private QuestionDao questionDao;
+    private final QuestionDao questionDao;
 
-    public void setQuestionDao(QuestionDao questionDao) {
+    public QuizService(QuestionDao questionDao) {
         this.questionDao = questionDao;
     }
 
