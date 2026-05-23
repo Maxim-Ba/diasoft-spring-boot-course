@@ -1,13 +1,14 @@
 package ru.diasoft.quiz;
 
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
+import ru.diasoft.quiz.config.AppConfig;
 import ru.diasoft.quiz.service.QuizService;
-import org.springframework.context.support.ClassPathXmlApplicationContext;
 
 public class Main {
     public static void main(String[] args) {
-        try (ClassPathXmlApplicationContext context = new ClassPathXmlApplicationContext("spring-context.xml")) {
+        try (AnnotationConfigApplicationContext context = new AnnotationConfigApplicationContext(AppConfig.class)) {
             QuizService quizService = context.getBean(QuizService.class);
-            quizService.printAllQuestions(System.out);
+            quizService.runQuiz();
         }
     }
 }

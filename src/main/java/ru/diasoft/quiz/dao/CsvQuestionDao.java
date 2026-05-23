@@ -32,7 +32,7 @@ public class CsvQuestionDao implements QuestionDao {
                 questions.add(parseLine(line));
             }
         } catch (IOException e) {
-            throw new RuntimeException("Не удалось прочитать вопросы из ресурса: " + csvResource, e);
+            throw new RuntimeException("Could not read questions from resource: " + csvResource, e);
         }
         return questions;
     }
@@ -40,13 +40,14 @@ public class CsvQuestionDao implements QuestionDao {
     private Question parseLine(String line) {
         String[] parts = line.split(";");
         String questionText = parts[0];
+        String correctAnswer = parts[parts.length - 1].trim();
         List<AnswerOption> options = new ArrayList<>();
-        for (int i = 1; i < parts.length; i++) {
+        for (int i = 1; i < parts.length - 1; i++) {
             String[] pair = parts[i].split(":", 2);
             if (pair.length == 2) {
                 options.add(new AnswerOption(pair[0].trim(), pair[1].trim()));
             }
         }
-        return new Question(questionText, options.isEmpty() ? null : options);
+        return new Question(questionText, options.isEmpty() ? null : options, correctAnswer);
     }
 }

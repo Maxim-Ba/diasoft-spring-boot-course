@@ -1,5 +1,5 @@
-Какая столица Франции?;A:Париж;B:Лондон;C:Берлин;D:Мадрид
-Сколько будет 2 + 2?;A:3;B:4;C:5;D:6
-Кто написал "Ромео и Джульетта"?;A:Чарльз Диккенс;B:Марк Твен;C:Уильям Шекспир;D:Лев Толстой
-Какая самая большая планета Солнечной системы?;A:Земля;B:Сатурн;C:Юпитер;D:Марс
-Назовите химическую формулу воды.
+What is the capital of France?;A:Paris;B:London;C:Berlin;D:Madrid;A
+How much is 2 + 2?;A:3;B:4;C:5;D:6;B
+Who wrote Romeo and Juliet?;A:Charles Dickens;B:Mark Twain;C:William Shakespeare;D:Leo Tolstoy;C
+What is the largest planet in the Solar System?;A:Earth;B:Saturn;C:Jupiter;D:Mars;C
+What is the chemical formula of water?;A:CO2;B:H2O;C:O2;D:NaCl;B
