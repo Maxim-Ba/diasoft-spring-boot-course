@@ -8,7 +8,7 @@ public class Main {
     public static void main(String[] args) {
         try (AnnotationConfigApplicationContext context = new AnnotationConfigApplicationContext(AppConfig.class)) {
             QuizService quizService = context.getBean(QuizService.class);
-            quizService.printAllQuestions(System.out);
+            quizService.runQuiz();
         }
     }
 }

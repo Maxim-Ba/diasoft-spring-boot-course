@@ -16,6 +16,9 @@ public class AppConfig {
     @Value("${quiz.csv-path}")
     private String csvPath;
 
+    @Value("${quiz.pass-score}")
+    private int passScore;
+
     @Bean
     public QuestionDao csvQuestionDao() {
         return new CsvQuestionDao(new ClassPathResource(csvPath));
@@ -23,6 +26,6 @@ public class AppConfig {
 
     @Bean
     public QuizService quizService(QuestionDao questionDao) {
-        return new QuizService(questionDao);
+        return new QuizService(questionDao, passScore);
     }
 }
