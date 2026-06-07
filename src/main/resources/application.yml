@@ -1,0 +1,3 @@
+quiz:
+  csv-path: questions.csv
+  pass-score: 3

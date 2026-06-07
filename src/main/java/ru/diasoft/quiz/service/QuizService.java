@@ -1,5 +1,7 @@
 package ru.diasoft.quiz.service;
 
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
 import ru.diasoft.quiz.dao.QuestionDao;
 import ru.diasoft.quiz.model.AnswerOption;
 import ru.diasoft.quiz.model.Question;
@@ -7,12 +9,13 @@ import ru.diasoft.quiz.model.Question;
 import java.util.List;
 import java.util.Scanner;
 
+@Service
 public class QuizService {
 
     private final QuestionDao questionDao;
     private final int passScore;
 
-    public QuizService(QuestionDao questionDao, int passScore) {
+    public QuizService(QuestionDao questionDao, @Value("${quiz.pass-score}") int passScore) {
         this.questionDao = questionDao;
         this.passScore = passScore;
     }

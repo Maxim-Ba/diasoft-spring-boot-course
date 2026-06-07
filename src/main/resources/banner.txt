@@ -1,0 +1,7 @@
+ ___  _   _ ___ ____
+/ _ \| | | |_ _|_  /
+| | | | | | || | / /
+| |_| | |_| || |/ /_
+ \__\_\\___/|___/____|
+
+  Student Quiz App  ::  Spring Boot v${spring-boot.version}

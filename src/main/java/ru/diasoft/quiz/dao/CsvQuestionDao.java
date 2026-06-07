@@ -1,8 +1,11 @@
 package ru.diasoft.quiz.dao;
 
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.core.io.Resource;
+import org.springframework.stereotype.Component;
 import ru.diasoft.quiz.model.AnswerOption;
 import ru.diasoft.quiz.model.Question;
-import org.springframework.core.io.Resource;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -11,11 +14,16 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 
+@Component
 public class CsvQuestionDao implements QuestionDao {
 
     private final Resource csvResource;
 
-    public CsvQuestionDao(Resource csvResource) {
+    public CsvQuestionDao(@Value("${quiz.csv-path}") String csvPath) {
+        this.csvResource = new ClassPathResource(csvPath);
+    }
+
+    CsvQuestionDao(Resource csvResource) {
         this.csvResource = csvResource;
     }
 
