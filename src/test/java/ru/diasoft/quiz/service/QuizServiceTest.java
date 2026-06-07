@@ -1,9 +1,10 @@
 package ru.diasoft.quiz.service;
 
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.context.MessageSource;
 import ru.diasoft.quiz.dao.QuestionDao;
 import ru.diasoft.quiz.model.AnswerOption;
 import ru.diasoft.quiz.model.Question;
@@ -14,19 +15,26 @@ import java.io.PrintStream;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.when;
 
-@ExtendWith(MockitoExtension.class)
+@SpringBootTest
 class QuizServiceTest {
 
-    @Mock
+    @MockBean
     private QuestionDao questionDao;
+
+    @Autowired
+    private MessageSource messageSource;
+
+    @Autowired
+    private Locale locale;
 
     @Test
     void shouldCreateQuizServiceWithQuestionDaoAndPassScore() {
-        QuizService quizService = new QuizService(questionDao, 3);
+        QuizService quizService = new QuizService(questionDao, 3, messageSource, locale);
 
         assertNotNull(quizService);
     }
@@ -48,12 +56,13 @@ class QuizServiceTest {
         ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
         System.setOut(new PrintStream(outputStream));
 
-        QuizService quizService = new QuizService(questionDao, 1);
+        QuizService quizService = new QuizService(questionDao, 1, messageSource, locale);
         quizService.runQuiz();
 
         String output = outputStream.toString();
-        assertTrue(output.contains("PASSED"));
-        assertTrue(output.contains("Score: 1/1"));
+        String passedMsg = messageSource.getMessage("quiz.result.passed", null, locale);
+        assertTrue(output.contains(passedMsg));
+        assertTrue(output.contains("1/1"));
 
         System.setIn(System.in);
         System.setOut(System.out);
@@ -77,7 +86,7 @@ class QuizServiceTest {
         ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
         System.setOut(new PrintStream(outputStream));
 
-        QuizService quizService = new QuizService(questionDao, 1);
+        QuizService quizService = new QuizService(questionDao, 1, messageSource, locale);
         quizService.runQuiz();
 
         String output = outputStream.toString();
@@ -106,7 +115,7 @@ class QuizServiceTest {
         ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
         System.setOut(new PrintStream(outputStream));
 
-        QuizService quizService = new QuizService(questionDao, 1);
+        QuizService quizService = new QuizService(questionDao, 1, messageSource, locale);
         quizService.runQuiz();
 
         String output = outputStream.toString();
@@ -130,14 +139,15 @@ class QuizServiceTest {
         ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
         System.setOut(new PrintStream(outputStream));
 
-        QuizService quizService = new QuizService(questionDao, 1);
+        QuizService quizService = new QuizService(questionDao, 1, messageSource, locale);
         quizService.runQuiz();
 
         String output = outputStream.toString();
         assertTrue(output.contains("What is the capital of France?"));
         assertFalse(output.contains("A."));
         assertFalse(output.contains("B."));
-        assertTrue(output.contains("PASSED"));
+        String passedMsg = messageSource.getMessage("quiz.result.passed", null, locale);
+        assertTrue(output.contains(passedMsg));
 
         System.setIn(System.in);
         System.setOut(System.out);
@@ -153,12 +163,13 @@ class QuizServiceTest {
         ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
         System.setOut(new PrintStream(outputStream));
 
-        QuizService quizService = new QuizService(questionDao, 0);
+        QuizService quizService = new QuizService(questionDao, 0, messageSource, locale);
         quizService.runQuiz();
 
         String output = outputStream.toString();
-        assertTrue(output.contains("Score: 0/0"));
-        assertTrue(output.contains("PASSED"));
+        assertTrue(output.contains("0/0"));
+        String passedMsg = messageSource.getMessage("quiz.result.passed", null, locale);
+        assertTrue(output.contains(passedMsg));
 
         System.setIn(System.in);
         System.setOut(System.out);
@@ -181,12 +192,13 @@ class QuizServiceTest {
         ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
         System.setOut(new PrintStream(outputStream));
 
-        QuizService quizService = new QuizService(questionDao, 1);
+        QuizService quizService = new QuizService(questionDao, 1, messageSource, locale);
         quizService.runQuiz();
 
         String output = outputStream.toString();
-        assertTrue(output.contains("PASSED"));
-        assertTrue(output.contains("Score: 1/1"));
+        String passedMsg = messageSource.getMessage("quiz.result.passed", null, locale);
+        assertTrue(output.contains(passedMsg));
+        assertTrue(output.contains("1/1"));
 
         System.setIn(System.in);
         System.setOut(System.out);
