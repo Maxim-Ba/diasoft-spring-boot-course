@@ -1,29 +1,41 @@
 package ru.diasoft.quiz.service;
 
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.MessageSource;
+import org.springframework.stereotype.Service;
 import ru.diasoft.quiz.dao.QuestionDao;
 import ru.diasoft.quiz.model.AnswerOption;
 import ru.diasoft.quiz.model.Question;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Scanner;
 
+@Service
 public class QuizService {
 
     private final QuestionDao questionDao;
     private final int passScore;
+    private final MessageSource messageSource;
+    private final Locale locale;
 
-    public QuizService(QuestionDao questionDao, int passScore) {
+    public QuizService(QuestionDao questionDao,
+                       @Value("${quiz.pass-score}") int passScore,
+                       MessageSource messageSource,
+                       Locale locale) {
         this.questionDao = questionDao;
         this.passScore = passScore;
+        this.messageSource = messageSource;
+        this.locale = locale;
     }
 
     public void runQuiz() {
         Scanner scanner = new Scanner(System.in);
 
-        System.out.print("Enter your first name: ");
+        System.out.print(messageSource.getMessage("quiz.prompt.firstname", null, locale));
         String firstName = scanner.nextLine().trim();
 
-        System.out.print("Enter your last name: ");
+        System.out.print(messageSource.getMessage("quiz.prompt.lastname", null, locale));
         String lastName = scanner.nextLine().trim();
 
         List<Question> questions = questionDao.findAll();
@@ -37,15 +49,17 @@ public class QuizService {
                     System.out.printf("   %s%n", option);
                 }
             }
-            System.out.print("Your answer: ");
+            System.out.print(messageSource.getMessage("quiz.prompt.answer", null, locale));
             String answer = scanner.nextLine().trim();
             if (answer.equalsIgnoreCase(question.getCorrectAnswer())) {
                 score++;
             }
         }
 
-        String result = score >= passScore ? "PASSED" : "FAILED";
-        System.out.printf("%nStudent: %s %s | Score: %d/%d | Result: %s%n",
-                firstName, lastName, score, questions.size(), result);
+        String resultKey = score >= passScore ? "quiz.result.passed" : "quiz.result.failed";
+        String result = messageSource.getMessage(resultKey, null, locale);
+        String summary = messageSource.getMessage("quiz.result.summary",
+                new Object[]{firstName, lastName, score, questions.size(), result}, locale);
+        System.out.printf("%n%s%n", summary);
     }
 }
