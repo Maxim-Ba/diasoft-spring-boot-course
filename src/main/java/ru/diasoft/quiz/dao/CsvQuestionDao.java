@@ -33,12 +33,6 @@ public class CsvQuestionDao implements QuestionDao {
         this.locale = locale;
     }
 
-    CsvQuestionDao(Resource csvResource, MessageSource messageSource, Locale locale) {
-        this.csvResource = csvResource;
-        this.messageSource = messageSource;
-        this.locale = locale;
-    }
-
     @Override
     public List<Question> findAll() {
         List<Question> questions = new ArrayList<>();
