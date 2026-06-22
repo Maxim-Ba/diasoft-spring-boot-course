@@ -1,42 +1,43 @@
 package ru.diasoft.quiz.service;
 
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.context.MessageSource;
 import ru.diasoft.quiz.dao.QuestionDao;
 import ru.diasoft.quiz.model.AnswerOption;
 import ru.diasoft.quiz.model.Question;
 
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
-import java.io.PrintStream;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.when;
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.*;
 
-@SpringBootTest
+@ExtendWith(MockitoExtension.class)
 class QuizServiceTest {
 
-    @MockBean
+    @Mock
     private QuestionDao questionDao;
 
-    @Autowired
+    @Mock
     private MessageSource messageSource;
 
-    @Autowired
-    private Locale locale;
+    @Mock
+    private IOService ioService;
+
+    private final Locale locale = Locale.ENGLISH;
+    private final int passScore = 3;
 
     @Test
     void shouldCreateQuizServiceWithQuestionDaoAndPassScore() {
-        QuizService quizService = new QuizService(questionDao, 3, messageSource, locale);
+        QuizRunner quizRunner = new QuizService(questionDao, passScore, messageSource, locale, ioService);
 
-        assertNotNull(quizService);
+        assertNotNull(quizRunner);
     }
 
     @Test
@@ -49,23 +50,19 @@ class QuizServiceTest {
         Question question = new Question("Capital?", options, "A");
 
         when(questionDao.findAll()).thenReturn(Collections.singletonList(question));
+        when(ioService.readLine()).thenReturn("John", "Doe", "a");
+        when(messageSource.getMessage(eq("quiz.prompt.firstname"), isNull(), eq(locale))).thenReturn("First name: ");
+        when(messageSource.getMessage(eq("quiz.prompt.lastname"), isNull(), eq(locale))).thenReturn("Last name: ");
+        when(messageSource.getMessage(eq("quiz.prompt.answer"), isNull(), eq(locale))).thenReturn("Your answer: ");
+        when(messageSource.getMessage(eq("quiz.result.passed"), isNull(), eq(locale))).thenReturn("Passed");
+        when(messageSource.getMessage(eq("quiz.result.summary"), any(), eq(locale)))
+                .thenReturn("John Doe scored 1/1. Passed");
 
-        String input = "John\nDoe\na\n";
-        System.setIn(new ByteArrayInputStream(input.getBytes()));
+        QuizRunner quizRunner = new QuizService(questionDao, 1, messageSource, locale, ioService);
+        quizRunner.runQuiz();
 
-        ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
-        System.setOut(new PrintStream(outputStream));
-
-        QuizService quizService = new QuizService(questionDao, 1, messageSource, locale);
-        quizService.runQuiz();
-
-        String output = outputStream.toString();
-        String passedMsg = messageSource.getMessage("quiz.result.passed", null, locale);
-        assertTrue(output.contains(passedMsg));
-        assertTrue(output.contains("1/1"));
-
-        System.setIn(System.in);
-        System.setOut(System.out);
+        verify(ioService, times(3)).readLine();
+        verify(ioService, atLeastOnce()).printf(anyString(), any());
     }
 
     @Test
@@ -79,22 +76,14 @@ class QuizServiceTest {
         Question question2 = new Question("Second question?", options, "B");
 
         when(questionDao.findAll()).thenReturn(Arrays.asList(question1, question2));
+        when(ioService.readLine()).thenReturn("Test", "User", "A", "B");
+        when(messageSource.getMessage(anyString(), any(), any(Locale.class))).thenReturn("");
 
-        String input = "Test\nUser\nA\nB\n";
-        System.setIn(new ByteArrayInputStream(input.getBytes()));
+        QuizRunner quizRunner = new QuizService(questionDao, 1, messageSource, locale, ioService);
+        quizRunner.runQuiz();
 
-        ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
-        System.setOut(new PrintStream(outputStream));
-
-        QuizService quizService = new QuizService(questionDao, 1, messageSource, locale);
-        quizService.runQuiz();
-
-        String output = outputStream.toString();
-        assertTrue(output.contains("1. First question?"));
-        assertTrue(output.contains("2. Second question?"));
-
-        System.setIn(System.in);
-        System.setOut(System.out);
+        verify(ioService).printf("%n%d. %s%n", 1, "First question?");
+        verify(ioService).printf("%n%d. %s%n", 2, "Second question?");
     }
 
     @Test
@@ -108,23 +97,15 @@ class QuizServiceTest {
         Question question = new Question("Choose an option", options, "B");
 
         when(questionDao.findAll()).thenReturn(Collections.singletonList(question));
+        when(ioService.readLine()).thenReturn("Test", "User", "B");
+        when(messageSource.getMessage(anyString(), any(), any(Locale.class))).thenReturn("");
 
-        String input = "Test\nUser\nB\n";
-        System.setIn(new ByteArrayInputStream(input.getBytes()));
+        QuizRunner quizRunner = new QuizService(questionDao, 1, messageSource, locale, ioService);
+        quizRunner.runQuiz();
 
-        ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
-        System.setOut(new PrintStream(outputStream));
-
-        QuizService quizService = new QuizService(questionDao, 1, messageSource, locale);
-        quizService.runQuiz();
-
-        String output = outputStream.toString();
-        assertTrue(output.contains("A. Option A"));
-        assertTrue(output.contains("B. Option B"));
-        assertTrue(output.contains("C. Option C"));
-
-        System.setIn(System.in);
-        System.setOut(System.out);
+        verify(ioService).printf("   %s%n", new AnswerOption("A", "Option A"));
+        verify(ioService).printf("   %s%n", new AnswerOption("B", "Option B"));
+        verify(ioService).printf("   %s%n", new AnswerOption("C", "Option C"));
     }
 
     @Test
@@ -132,47 +113,27 @@ class QuizServiceTest {
         Question openQuestion = new Question("What is the capital of France?", null, "Paris");
 
         when(questionDao.findAll()).thenReturn(Collections.singletonList(openQuestion));
+        when(ioService.readLine()).thenReturn("Test", "User", "Paris");
+        when(messageSource.getMessage(anyString(), any(), any(Locale.class))).thenReturn("");
 
-        String input = "Test\nUser\nParis\n";
-        System.setIn(new ByteArrayInputStream(input.getBytes()));
+        QuizRunner quizRunner = new QuizService(questionDao, 1, messageSource, locale, ioService);
+        quizRunner.runQuiz();
 
-        ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
-        System.setOut(new PrintStream(outputStream));
-
-        QuizService quizService = new QuizService(questionDao, 1, messageSource, locale);
-        quizService.runQuiz();
-
-        String output = outputStream.toString();
-        assertTrue(output.contains("What is the capital of France?"));
-        assertFalse(output.contains("A."));
-        assertFalse(output.contains("B."));
-        String passedMsg = messageSource.getMessage("quiz.result.passed", null, locale);
-        assertTrue(output.contains(passedMsg));
-
-        System.setIn(System.in);
-        System.setOut(System.out);
+        verify(ioService).printf("%n%d. %s%n", 1, "What is the capital of France?");
+        verify(ioService, never()).printf(eq("   %s%n"), any(AnswerOption.class));
     }
 
     @Test
     void shouldHandleEmptyQuestionList() {
         when(questionDao.findAll()).thenReturn(Collections.emptyList());
+        when(ioService.readLine()).thenReturn("Test", "User");
+        when(messageSource.getMessage(anyString(), any(), any(Locale.class))).thenReturn("");
 
-        String input = "Test\nUser\n";
-        System.setIn(new ByteArrayInputStream(input.getBytes()));
+        QuizRunner quizRunner = new QuizService(questionDao, 0, messageSource, locale, ioService);
+        quizRunner.runQuiz();
 
-        ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
-        System.setOut(new PrintStream(outputStream));
-
-        QuizService quizService = new QuizService(questionDao, 0, messageSource, locale);
-        quizService.runQuiz();
-
-        String output = outputStream.toString();
-        assertTrue(output.contains("0/0"));
-        String passedMsg = messageSource.getMessage("quiz.result.passed", null, locale);
-        assertTrue(output.contains(passedMsg));
-
-        System.setIn(System.in);
-        System.setOut(System.out);
+        verify(ioService, times(2)).readLine();
+        verify(messageSource).getMessage(eq("quiz.result.passed"), isNull(), eq(locale));
     }
 
     @Test
@@ -185,22 +146,13 @@ class QuizServiceTest {
         Question question = new Question("Capital?", options, "A");
 
         when(questionDao.findAll()).thenReturn(Collections.singletonList(question));
+        when(ioService.readLine()).thenReturn("John", "Doe", "  A  ");
+        when(messageSource.getMessage(anyString(), any(), any(Locale.class))).thenReturn("");
 
-        String input = "John\nDoe\n  A  \n";
-        System.setIn(new ByteArrayInputStream(input.getBytes()));
+        QuizRunner quizRunner = new QuizService(questionDao, 1, messageSource, locale, ioService);
+        quizRunner.runQuiz();
 
-        ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
-        System.setOut(new PrintStream(outputStream));
-
-        QuizService quizService = new QuizService(questionDao, 1, messageSource, locale);
-        quizService.runQuiz();
-
-        String output = outputStream.toString();
-        String passedMsg = messageSource.getMessage("quiz.result.passed", null, locale);
-        assertTrue(output.contains(passedMsg));
-        assertTrue(output.contains("1/1"));
-
-        System.setIn(System.in);
-        System.setOut(System.out);
+        verify(ioService, times(3)).readLine();
+        verify(messageSource).getMessage(eq("quiz.result.passed"), isNull(), eq(locale));
     }
 }

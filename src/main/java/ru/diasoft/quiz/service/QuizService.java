@@ -9,48 +9,49 @@ import ru.diasoft.quiz.model.Question;
 
 import java.util.List;
 import java.util.Locale;
-import java.util.Scanner;
 
 @Service
-public class QuizService {
+public class QuizService implements QuizRunner {
 
     private final QuestionDao questionDao;
     private final int passScore;
     private final MessageSource messageSource;
     private final Locale locale;
+    private final IOService ioService;
 
     public QuizService(QuestionDao questionDao,
                        @Value("${quiz.pass-score}") int passScore,
                        MessageSource messageSource,
-                       Locale locale) {
+                       Locale locale,
+                       IOService ioService) {
         this.questionDao = questionDao;
         this.passScore = passScore;
         this.messageSource = messageSource;
         this.locale = locale;
+        this.ioService = ioService;
     }
 
+    @Override
     public void runQuiz() {
-        Scanner scanner = new Scanner(System.in);
+        ioService.print(messageSource.getMessage("quiz.prompt.firstname", null, locale));
+        String firstName = ioService.readLine().trim();
 
-        System.out.print(messageSource.getMessage("quiz.prompt.firstname", null, locale));
-        String firstName = scanner.nextLine().trim();
-
-        System.out.print(messageSource.getMessage("quiz.prompt.lastname", null, locale));
-        String lastName = scanner.nextLine().trim();
+        ioService.print(messageSource.getMessage("quiz.prompt.lastname", null, locale));
+        String lastName = ioService.readLine().trim();
 
         List<Question> questions = questionDao.findAll();
         int score = 0;
 
         for (int i = 0; i < questions.size(); i++) {
             Question question = questions.get(i);
-            System.out.printf("%n%d. %s%n", i + 1, question.getText());
+            ioService.printf("%n%d. %s%n", i + 1, question.getText());
             if (question.isMultipleChoice()) {
                 for (AnswerOption option : question.getOptions()) {
-                    System.out.printf("   %s%n", option);
+                    ioService.printf("   %s%n", option);
                 }
             }
-            System.out.print(messageSource.getMessage("quiz.prompt.answer", null, locale));
-            String answer = scanner.nextLine().trim();
+            ioService.print(messageSource.getMessage("quiz.prompt.answer", null, locale));
+            String answer = ioService.readLine().trim();
             if (answer.equalsIgnoreCase(question.getCorrectAnswer())) {
                 score++;
             }
@@ -60,6 +61,6 @@ public class QuizService {
         String result = messageSource.getMessage(resultKey, null, locale);
         String summary = messageSource.getMessage("quiz.result.summary",
                 new Object[]{firstName, lastName, score, questions.size(), result}, locale);
-        System.out.printf("%n%s%n", summary);
+        ioService.printf("%n%s%n", summary);
     }
 }
