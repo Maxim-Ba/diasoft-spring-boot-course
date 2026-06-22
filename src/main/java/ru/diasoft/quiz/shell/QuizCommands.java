@@ -2,19 +2,19 @@ package ru.diasoft.quiz.shell;
 
 import org.springframework.shell.standard.ShellComponent;
 import org.springframework.shell.standard.ShellMethod;
-import ru.diasoft.quiz.service.QuizService;
+import ru.diasoft.quiz.service.QuizRunner;
 
 @ShellComponent
 public class QuizCommands {
 
-    private final QuizService quizService;
+    private final QuizRunner quizRunner;
 
-    public QuizCommands(QuizService quizService) {
-        this.quizService = quizService;
+    public QuizCommands(QuizRunner quizRunner) {
+        this.quizRunner = quizRunner;
     }
 
     @ShellMethod(value = "Run the quiz", group = "Quiz")
     public void start() {
-        quizService.runQuiz();
+        quizRunner.runQuiz();
     }
 }

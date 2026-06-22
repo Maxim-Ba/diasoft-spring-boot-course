@@ -4,7 +4,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
-import ru.diasoft.quiz.service.QuizService;
+import ru.diasoft.quiz.service.QuizRunner;
 
 import static org.mockito.Mockito.verify;
 
@@ -12,15 +12,15 @@ import static org.mockito.Mockito.verify;
 class QuizCommandsTest {
 
     @MockBean
-    private QuizService quizService;
+    private QuizRunner quizRunner;
 
     @Autowired
     private QuizCommands quizCommands;
 
     @Test
-    void shouldDelegateToQuizService() {
+    void shouldDelegateToQuizRunner() {
         quizCommands.start();
 
-        verify(quizService).runQuiz();
+        verify(quizRunner).runQuiz();
     }
 }

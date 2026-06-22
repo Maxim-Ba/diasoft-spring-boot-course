@@ -21,4 +21,20 @@ public class AnswerOption {
     public String toString() {
         return letter + ". " + text;
     }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        AnswerOption that = (AnswerOption) o;
+        return letter.equals(that.letter) && text.equals(that.text);
+    }
+
+    @Override
+    public int hashCode() {
+        int result = letter.hashCode();
+        // 31 - простое число, дает хорошее распределение и быстро вычисляется
+        result = 31 * result + text.hashCode();
+        return result;
+    }
 }

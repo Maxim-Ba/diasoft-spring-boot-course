@@ -15,7 +15,7 @@ import java.util.List;
 import java.util.Locale;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -51,11 +51,11 @@ class QuizServiceTest {
 
         when(questionDao.findAll()).thenReturn(Collections.singletonList(question));
         when(ioService.readLine()).thenReturn("John", "Doe", "a");
-        when(messageSource.getMessage("quiz.prompt.firstname", null, locale)).thenReturn("First name: ");
-        when(messageSource.getMessage("quiz.prompt.lastname", null, locale)).thenReturn("Last name: ");
-        when(messageSource.getMessage("quiz.prompt.answer", null, locale)).thenReturn("Your answer: ");
-        when(messageSource.getMessage("quiz.result.passed", null, locale)).thenReturn("Passed");
-        when(messageSource.getMessage("quiz.result.summary", any(), eq(locale)))
+        when(messageSource.getMessage(eq("quiz.prompt.firstname"), isNull(), eq(locale))).thenReturn("First name: ");
+        when(messageSource.getMessage(eq("quiz.prompt.lastname"), isNull(), eq(locale))).thenReturn("Last name: ");
+        when(messageSource.getMessage(eq("quiz.prompt.answer"), isNull(), eq(locale))).thenReturn("Your answer: ");
+        when(messageSource.getMessage(eq("quiz.result.passed"), isNull(), eq(locale))).thenReturn("Passed");
+        when(messageSource.getMessage(eq("quiz.result.summary"), any(), eq(locale)))
                 .thenReturn("John Doe scored 1/1. Passed");
 
         QuizRunner quizRunner = new QuizService(questionDao, 1, messageSource, locale, ioService);
@@ -77,7 +77,7 @@ class QuizServiceTest {
 
         when(questionDao.findAll()).thenReturn(Arrays.asList(question1, question2));
         when(ioService.readLine()).thenReturn("Test", "User", "A", "B");
-        when(messageSource.getMessage(anyString(), any(), eq(locale))).thenReturn("");
+        when(messageSource.getMessage(anyString(), any(), any(Locale.class))).thenReturn("");
 
         QuizRunner quizRunner = new QuizService(questionDao, 1, messageSource, locale, ioService);
         quizRunner.runQuiz();
@@ -98,7 +98,7 @@ class QuizServiceTest {
 
         when(questionDao.findAll()).thenReturn(Collections.singletonList(question));
         when(ioService.readLine()).thenReturn("Test", "User", "B");
-        when(messageSource.getMessage(anyString(), any(), eq(locale))).thenReturn("");
+        when(messageSource.getMessage(anyString(), any(), any(Locale.class))).thenReturn("");
 
         QuizRunner quizRunner = new QuizService(questionDao, 1, messageSource, locale, ioService);
         quizRunner.runQuiz();
@@ -114,7 +114,7 @@ class QuizServiceTest {
 
         when(questionDao.findAll()).thenReturn(Collections.singletonList(openQuestion));
         when(ioService.readLine()).thenReturn("Test", "User", "Paris");
-        when(messageSource.getMessage(anyString(), any(), eq(locale))).thenReturn("");
+        when(messageSource.getMessage(anyString(), any(), any(Locale.class))).thenReturn("");
 
         QuizRunner quizRunner = new QuizService(questionDao, 1, messageSource, locale, ioService);
         quizRunner.runQuiz();
@@ -127,14 +127,13 @@ class QuizServiceTest {
     void shouldHandleEmptyQuestionList() {
         when(questionDao.findAll()).thenReturn(Collections.emptyList());
         when(ioService.readLine()).thenReturn("Test", "User");
-        when(messageSource.getMessage("quiz.result.passed", null, locale)).thenReturn("Passed");
-        when(messageSource.getMessage(anyString(), any(), eq(locale))).thenReturn("");
+        when(messageSource.getMessage(anyString(), any(), any(Locale.class))).thenReturn("");
 
         QuizRunner quizRunner = new QuizService(questionDao, 0, messageSource, locale, ioService);
         quizRunner.runQuiz();
 
         verify(ioService, times(2)).readLine();
-        verify(messageSource).getMessage("quiz.result.passed", null, locale);
+        verify(messageSource).getMessage(eq("quiz.result.passed"), isNull(), eq(locale));
     }
 
     @Test
@@ -148,13 +147,12 @@ class QuizServiceTest {
 
         when(questionDao.findAll()).thenReturn(Collections.singletonList(question));
         when(ioService.readLine()).thenReturn("John", "Doe", "  A  ");
-        when(messageSource.getMessage("quiz.result.passed", null, locale)).thenReturn("Passed");
-        when(messageSource.getMessage(anyString(), any(), eq(locale))).thenReturn("");
+        when(messageSource.getMessage(anyString(), any(), any(Locale.class))).thenReturn("");
 
         QuizRunner quizRunner = new QuizService(questionDao, 1, messageSource, locale, ioService);
         quizRunner.runQuiz();
 
         verify(ioService, times(3)).readLine();
-        verify(messageSource).getMessage("quiz.result.passed", null, locale);
+        verify(messageSource).getMessage(eq("quiz.result.passed"), isNull(), eq(locale));
     }
 }
